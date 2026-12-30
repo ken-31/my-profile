@@ -143,8 +143,29 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
                 .fromTo('.cup-steam', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.2, stagger: 0.04 }, 0.95)
                 .to({}, { duration: 0.08 });
 
+            // ---- スプリットスクリーン：PCは左右の半分が上下逆に、スマホは上下の半分が左右逆に動く
+            const split = $('.split');
+            split.classList.add('is-live');
+            const axis = innerWidth < 768 ? 'xPercent' : 'yPercent';
+            const halves = $$('.split-panel').map(p => gsap.utils.toArray<HTMLElement>(p.children));
+            // 画面外の地図は遅延読み込みが間に合わないので、近づいたら全部読み込む
+            ScrollTrigger.create({ trigger: split, start: 'top bottom+=1200', once: true, onEnter: () => split.querySelectorAll('iframe').forEach(f => { f.loading = 'eager'; }) });
+            const swap = gsap.timeline({
+                defaults: { duration: 1, ease: 'power2.inOut' },
+                scrollTrigger: { id: 'split', trigger: split, start: 'top top', end: `+=${(halves.length - 1) * 110}%`, pin: true, scrub: 0.6 },
+            });
+            halves.slice(1).forEach((next, i) => {
+                const at = 0.25 + i * 1.35;
+                next.forEach((half, side) => {
+                    const from = side ? -100 : 100;
+                    swap.to(halves[i][side], { [axis]: -from }, at).fromTo(half, { [axis]: from }, { [axis]: 0 }, at);
+                });
+            });
+            swap.to({}, { duration: 0.3 });
+
             reveal('#cafe-body .tile');
             drift('#cafe-body');
+            return () => split.classList.remove('is-live');
         }, el);
 
         // Webフォントで行の高さが変わったら位置を測り直す

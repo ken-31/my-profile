@@ -353,9 +353,9 @@ const ProfilePage: React.FC = () => {
 
                         {/* ---------- カフェ ---------- */}
                         <CafeStage />
-                        <div id="cafe-body" className="wrap section relative">
+                        <div id="cafe-body">
+                        <div className="wrap section relative !pb-10">
                             <div className="decor decor-ring decor-left" data-parallax="0.4" aria-hidden="true"></div>
-                            <div className="decor decor-disc" data-parallax="-0.3" aria-hidden="true"></div>
                             <dl className="flex flex-wrap gap-x-14 gap-y-6 mb-20">
                                 {[
                                     { label: 'Visit Count', val: cafeData.length, unit: 'places' },
@@ -369,8 +369,8 @@ const ProfilePage: React.FC = () => {
                                 ))}
                             </dl>
 
-                            <div className="grid lg:grid-cols-[17rem_1fr] gap-8 items-start">
-                                <div className="card p-7">
+                            <div>
+                                <div className="card p-7 max-w-3xl">
                                     <h3 className="font-bold text-xl mb-5">Search & Filter</h3>
                                     <input type="text" aria-label="Search cafes" placeholder="Search cafes..." className="search" />
                                     <p className="mt-7 mb-3 text-sm">Area</p>
@@ -378,46 +378,53 @@ const ProfilePage: React.FC = () => {
                                     <p className="mt-7 mb-3 text-sm">Category</p>
                                     <ul className="flex flex-wrap gap-2">{['古民家', '純喫茶', 'モダン', '読書', '静か', '猫'].map(t => <li key={t} className="tag">#{t}</li>)}</ul>
                                 </div>
-
-                                <div>
-                                    <div className="section-head"><h3>Featured Cafes</h3></div>
-                                    <div className="cafe-list grid md:grid-cols-2 gap-6">
-                                        {cafeData.map((cf, i) => (
-                                            <article key={cf.no} className={`cafe tile card overflow-hidden ${i === 0 ? 'md:col-span-2' : ''}`}>
-                                                <iframe
-                                                    src={cf.mapSrc}
-                                                    title={`${cf.n}の地図`}
-                                                    loading="lazy"
-                                                    referrerPolicy="no-referrer-when-downgrade"
-                                                    className={`block w-full border-0 ${i === 0 ? 'h-80' : 'h-60'}`}
-                                                ></iframe>
-                                                <div className="p-6">
-                                                    <h4 className="font-bold text-xl">{cf.n}</h4>
-                                                    <p className="text-sm mt-1">{cf.a}</p>
-                                                    <ul className="flex gap-2 mt-4">{cf.tag.map(t => <li key={t} className="tag">{t}</li>)}</ul>
-                                                </div>
-                                            </article>
-                                        ))}
-                                    </div>
-                                </div>
                             </div>
+                            <div className="section-head mt-24 !mb-0"><h3>Featured Cafes</h3></div>
+                        </div>
 
-                            <div className="section-head mt-28"><h3>Latest Articles</h3></div>
-                            <div className="articles grid md:grid-cols-3 gap-6">
-                                {[1, 2, 3].map(i => (
-                                    <article key={i} className="article tile card p-7 flex flex-col justify-between gap-12">
-                                        <h4 className="font-bold text-xl leading-relaxed [word-break:auto-phrase]">都会の喧騒を離れて見つけた、静かすぎる喫茶店 3選</h4>
+                        {/* スプリットスクリーン：地図と店の情報が逆方向に入れ替わる */}
+                        <section className="split">
+                            {cafeData.map(cf => (
+                                <article key={cf.no} className="split-panel">
+                                    <div className="split-half">
+                                        <iframe
+                                            src={cf.mapSrc}
+                                            title={`${cf.n}の地図`}
+                                            loading="lazy"
+                                            referrerPolicy="no-referrer-when-downgrade"
+                                            className="block w-full h-full border-0"
+                                        ></iframe>
+                                    </div>
+                                    <div className="split-half split-info">
+                                        <h4 className="display-jp">{cf.n}</h4>
+                                        <p className="text-lg mt-6">{cf.a}</p>
+                                        <ul className="flex gap-2 mt-6">{cf.tag.map(t => <li key={t} className="tag">{t}</li>)}</ul>
+                                    </div>
+                                </article>
+                            ))}
+                        </section>
+
+                        <div className="wrap section relative">
+                            <div className="decor decor-disc" data-parallax="-0.3" aria-hidden="true"></div>
+
+                            {/* ブロークングリッド：大きさと位置をずらして重ね、1枚ずつ違う速さで動かす */}
+                            <div className="section-head"><h3>Latest Articles</h3></div>
+                            <div className="broken broken-articles">
+                                {[0.05, -0.05, 0.09].map((speed, i) => (
+                                    <article key={i} data-parallax={speed} className="article tile card p-7 flex flex-col justify-between gap-8">
+                                        <h4 className="font-bold text-xl md:text-2xl leading-relaxed md:leading-relaxed [word-break:auto-phrase]">都会の喧騒を離れて見つけた、静かすぎる喫茶店 3選</h4>
                                         <p className="text-sm tabular-nums">2024.05.24 / Diary</p>
                                     </article>
                                 ))}
                             </div>
 
-                            <div className="section-head mt-28"><h3>My Favorite List</h3></div>
-                            <ul className="favorites grid grid-cols-2 md:grid-cols-5 gap-4">
-                                {['茶亭 羽當', 'カフェ・ド・ランブル', 'ライオン', '琥珀', '珈琲 タイム'].map(n => (
-                                    <li key={n} className="favorite tile card display-jp p-5 h-72 text-xl [writing-mode:vertical-rl]">{n}</li>
+                            <div className="section-head mt-36"><h3>My Favorite List</h3></div>
+                            <ul className="broken broken-favorites">
+                                {['茶亭 羽當', 'カフェ・ド・ランブル', 'ライオン', '琥珀', '珈琲 タイム'].map((n, i) => (
+                                    <li key={n} data-parallax={[0.06, -0.04, 0.09, -0.06, 0.05][i]} className="favorite tile card display-jp p-6 text-2xl [writing-mode:vertical-rl]">{n}</li>
                                 ))}
                             </ul>
+                        </div>
                         </div>
                     </main>
 
