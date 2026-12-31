@@ -17,6 +17,7 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
         const mm = gsap.matchMedia();
         // 「視差効果を減らす」設定の人には動かさず、完成した姿をそのまま見せる
         mm.add('(prefers-reduced-motion: no-preference)', () => {
+            el.classList.add('is-linked');
             gsap.to('#scroll-progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
 
             // ---- 冒頭：幕が上がり、名前がせり上がる
@@ -32,19 +33,32 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
                 .from($$('.fact-line'), { scaleX: 0, duration: 0.8, stagger: 0.06 }, 0.85);
 
             // 3Dのカメラ（Model.tsx）が、この進行度を読んで動く
-            gsap.to({}, {
-                duration: 1, ease: 'none',
-                scrollTrigger: { id: 'view-top', trigger: '#top', start: 'top top', end: 'bottom top', scrub: true },
-            });
+            const hero = $('#top');
+            const tall = () => hero.offsetHeight > innerHeight + 1;
+            gsap.timeline({
+                defaults: { ease: 'power2.in' },
+                scrollTrigger: {
+                    id: 'view-top', trigger: hero, start: () => tall() ? 'bottom bottom' : 'top top', end: '+=170%',
+                    pin: true, scrub: 0.5, invalidateOnRefresh: true,
+                },
+            })
+                .to('#top .hero-copy > *', { x: () => -innerWidth, stagger: 0.012, duration: 0.24 }, 0.26)
+                .to(hero, { '--tools': 0, duration: 0.06 }, 0.26)
+                .to({}, { duration: 0.01 }, 0.98)
+                .set(hero, { autoAlpha: 0 }, 0.99)
+                .to({}, { duration: 0.01 }, 0.99);
             const studio = (id: string) => {
                 const section = $('#' + id);
                 gsap.timeline({
                     scrollTrigger: {
-                        id, trigger: section, start: 'top top', end: '+=215%', pin: true, scrub: 0.55,
+                        id, trigger: section, start: 'top top', end: '+=340%', pin: true, scrub: 0.55,
                     },
                 })
                     .fromTo(section.querySelector('.stage-copy h2'), { yPercent: 7 }, { yPercent: -7, ease: 'none', duration: 1 }, 0)
-                    .from($$('#' + id + ' .char'), { yPercent: 120, stagger: 0.009, duration: 0.22, ease: 'power3.out' }, 0);
+                    .from($$('#' + id + ' .char'), { yPercent: 120, stagger: 0.005, duration: 0.09, ease: 'power3.out' }, 0)
+                    .to($$('#' + id + ' .char'), { yPercent: -120, stagger: 0.003, duration: 0.07, ease: 'power2.in' }, id === 'cafes' ? 0.76 : 0.68)
+                    .to(section, { '--tools': 0, duration: 0.04 }, 0.7)
+                    .set(section, { autoAlpha: 0 }, 0.995);
             };
             const drift = (scope: string) => $$(`${scope} [data-parallax]`).forEach(d => {
                 const amount = Number(d.dataset.parallax);
@@ -100,14 +114,18 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
             };
             gsap.set('.likes-cover', { autoAlpha: 1 });
             gsap.timeline({
-                scrollTrigger: { id: 'likes', trigger: '#likes', start: 'top top', end: '+=265%', pin: true, scrub: 0.6, invalidateOnRefresh: true },
+                scrollTrigger: { id: 'likes', trigger: '#likes', start: 'top top', end: '+=360%', pin: true, scrub: 0.6, invalidateOnRefresh: true },
             })
                 .to('.likes-fill', { autoAlpha: 0, duration: 0.16 }, 0.02)
                 .to(zoom, { t: 1, duration: 0.24, ease: 'power1.in', onUpdate: drawHole }, 0)
                 .to('.likes-cover', { autoAlpha: 0, duration: 0.02 }, 0.24)
                 .fromTo('#likes .stage-copy', { xPercent: -55 }, { xPercent: 0, duration: 0.15, ease: 'power3.out' }, 0.17)
                 .from('.brand-rail', { yPercent: 105, duration: 0.16, ease: 'power3.out' }, 0.18)
-                .to({}, { duration: 0.66 }, 0.34);
+                .to('#likes .stage-copy', { xPercent: -115, duration: 0.1, ease: 'power2.in' }, 0.74)
+                .to('.brand-rail', { yPercent: 105, duration: 0.08, ease: 'power2.in' }, 0.75)
+                .to('#likes', { '--tools': 0, duration: 0.04 }, 0.74)
+                .set('#likes', { autoAlpha: 0 }, 0.995)
+                .to({}, { duration: 0.005 }, 0.995);
             // ロゴを横に流す
             driveByScroll($('#likes'), gsap.fromTo('.brand-strip', { xPercent: 0 }, { xPercent: -50, duration: 17, ease: 'none', repeat: -1, paused: true }));
 
@@ -137,6 +155,9 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
             drift('#cafe-body');
             return () => {
                 split.classList.remove('is-live');
+                el.classList.remove('is-linked');
+                // 3Dが付けた切り抜きも外す
+                $$('.stage, #top').forEach(s => { s.style.clipPath = ''; });
             };
         }, el);
 

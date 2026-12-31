@@ -88,6 +88,10 @@ body {
    見せ場（音楽・カフェ）
    ------------------------------------------------------------ */
 .stage { position: relative; height: 100svh; overflow: hidden; }
+/* 3Dが画面を切り開いて次の章を見せるので、次の章を1画面ぶん下に重ねておく */
+.is-linked :is(#top, #music, #likes) { z-index: 3; background: var(--color-beige); }
+.is-linked #cafes { z-index: 2; background: var(--color-beige); }
+.is-linked :is(#about, #music-body, #cafes, #cafe-body) { margin-top: -100svh; }
 .stage-copy { position: absolute; left: max(4vw, calc(50vw - 572px)); inset-block: 0; display: flex; align-items: center; }
 .likes-cover { z-index: 2; pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
 .likes-hole { font-family: var(--display); font-size: min(23vw, 60svh); }
@@ -287,6 +291,7 @@ body {
 .hero-name { font: 400 clamp(6rem, 15vw, 15rem)/1 var(--display); margin: .1em 0 .07em -.04em; letter-spacing: -.07em; }
 .signature { font-weight: 700; font-size: 1.25rem; letter-spacing: .08em; }
 .bio { line-height: 1.75; font-weight: 700; font-size: 1.1875rem; max-width: 30em; margin: 1.25rem 0 1.65rem; }
+.studio { z-index: 2; }
 .intro .button { position: relative; z-index: 2; font-family: Arial, sans-serif; font-size: .94rem; }
 .scroll-down { position: absolute; bottom: 2rem; left: 6%; padding: .6rem 1.1rem; border-radius: 999px; background: var(--color-mint); }
 .scroll-down:hover { background: var(--color-ink); color: var(--color-mint); }
@@ -308,8 +313,9 @@ body {
     place-items: center;
 }
 .viewport:active { cursor: grabbing; }
-.viewport > div { position: absolute !important; inset: 0; }
-.viewport canvas { pointer-events: none; }
+.studio-canvas { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.studio-canvas > div, .studio-canvas canvas { pointer-events: none !important; }
+.studio-canvas > p { position: absolute; right: 6%; bottom: 40%; max-width: 20rem; }
 .viewport > p { padding: 2rem; text-align: center; }
 .viewer-tools {
     position: absolute;
@@ -334,6 +340,8 @@ body {
     cursor: pointer;
     font: 1.3rem/1 Arial, sans-serif;
 }
+#top, .stage { --tools: 1; }
+.viewer-tools, .scroll-down { opacity: var(--tools); }
 .viewer-tools button:hover { color: var(--color-mint); background: var(--color-ink); }
 #about { padding-block: 7rem; }
 .facts { padding: clamp(1.75rem, 4vw, 3rem); }

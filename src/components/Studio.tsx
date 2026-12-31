@@ -21,6 +21,7 @@ class ModelBoundary extends Component<{ children: ReactNode }> {
 
 export default function Studio({ id }: { id: SceneId }) {
     const host = useRef<HTMLDivElement>(null);
+    const frame = useRef<HTMLDivElement>(null);
     const [near, setNear] = useState(id === 'top');
     const [active, setActive] = useState(id === 'top');
     const [ready, setReady] = useState(false);
@@ -40,11 +41,13 @@ export default function Studio({ id }: { id: SceneId }) {
                 setNear(true);
                 preload.disconnect();
             }
-        }, { rootMargin: '500px' });
+        }, { rootMargin: '300%' });
         const visibility = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting));
-        preload.observe(element);
+        // 冒頭の幕開けを邪魔しないよう、次の章の準備は少し待ってから始める
+        const wait = setTimeout(() => preload.observe(element), 2500);
         visibility.observe(element);
         return () => {
+            clearTimeout(wait);
             preload.disconnect();
             visibility.disconnect();
         };
@@ -54,9 +57,18 @@ export default function Studio({ id }: { id: SceneId }) {
         view.current.zoom = Math.max(0.72, Math.min(1.65, view.current.zoom + amount));
     }
 
-    return (
-        <div className="studio" ref={host}>
+    return (<>
+        {/* 絵は章いっぱいに描き、触れる範囲だけを下の枠に絞る */}
+        <div className="studio-canvas" ref={host}>
+            <ModelBoundary>
+                {near && <Suspense fallback={null}>
+                    <Model id={id} active={active} view={view} frame={frame} onReady={setReady} fallback={unavailable} />
+                </Suspense>}
+            </ModelBoundary>
+        </div>
+        <div className="studio">
             <div
+                ref={frame}
                 className="viewport"
                 tabIndex={0}
                 role="group"
@@ -91,12 +103,7 @@ export default function Studio({ id }: { id: SceneId }) {
                     e.preventDefault();
                 }}
             >
-                <ModelBoundary>
-                    {near && !ready && <p role="status">3Dモデルを読み込み中…</p>}
-                    {near && <Suspense fallback={null}>
-                        <Model id={id} active={active} view={view} onReady={setReady} fallback={unavailable} />
-                    </Suspense>}
-                </ModelBoundary>
+                {near && !ready && <p role="status">3Dモデルを読み込み中…</p>}
             </div>
             {ready && <div className="viewer-tools">
                 <span>↔ Drag to rotate</span>
@@ -108,5 +115,5 @@ export default function Studio({ id }: { id: SceneId }) {
                 }}>↺</button>
             </div>}
         </div>
-    );
+    </>);
 }

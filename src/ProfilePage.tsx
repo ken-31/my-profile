@@ -174,8 +174,8 @@ const ProfilePage: React.FC = () => {
         setIsMenuOpen(false);
         // 章の見出しが現れたところから3Dの動きを見られるようにする。
         const chapter = ScrollTrigger.getById(id);
-        const progress = id === 'likes' ? 0.32 : (id === 'music' || id === 'cafes') ? 0.18 : 1;
-        const top = chapter
+        const progress = id === 'likes' ? 0.32 : (id === 'music' || id === 'cafes') ? 0.12 : 1;
+        const top = id === 'top' ? 0 : chapter
             ? chapter.start + (chapter.end - chapter.start) * progress
             : document.getElementById(id)!.getBoundingClientRect().top + window.scrollY;
         window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
