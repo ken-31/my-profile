@@ -6,6 +6,7 @@ import { useReducedMotion } from 'framer-motion';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { cameraPath, rigModel } from './choreography';
 import type { SceneId } from './Studio';
 
 type Props = {
@@ -30,9 +31,29 @@ function grooveDirections() {
     return map;
 }
 
+// Soften the edge of the floor shadow when a close-up fills the canvas.
+function fadeShadowEdges(shader: THREE.WebGLProgramParametersWithUniforms) {
+    const varying = 'varying vec4 vClip;\n';
+    shader.vertexShader = varying + shader.vertexShader.replace(
+        '#include <project_vertex>', '#include <project_vertex>\nvClip = gl_Position;'
+    );
+    shader.fragmentShader = varying + shader.fragmentShader.replace(
+        '#include <premultiplied_alpha_fragment>',
+        `vec2 edge = abs(vClip.xy / vClip.w);
+        gl_FragColor.a *= 1.0 - smoothstep(0.85, 1.0, max(edge.x, edge.y));
+        #include <premultiplied_alpha_fragment>`
+    );
+}
+
 function Exhibit({ id, view, onReady }: Props) {
-    const cafe = id === 'cafes';
-    const gltf = useLoader(GLTFLoader, cafe ? '/models/cafe.glb' : '/models/deck.glb');
+    const garment = id === 'likes';
+    const asset = {
+        top: { name: 'deck', scale: 10 },
+        music: { name: 'deck', scale: 10 },
+        likes: { name: 'varsity', scale: 5.2 },
+        cafes: { name: 'cafe', scale: 27 },
+    }[id];
+    const gltf = useLoader(GLTFLoader, '/models/' + asset.name + '.glb');
     const environment = useLoader(HDRLoader, '/models/atelier.hdr');
     const studio = useMemo(() => {
         const map = environment.clone();
@@ -41,7 +62,7 @@ function Exhibit({ id, view, onReady }: Props) {
     }, [environment]);
     const reduced = useReducedMotion();
     const pivot = useRef<THREE.Group>(null!);
-    const motion = useRef({ shadowAngle: Infinity, slowFrames: 0, angle: 0, zoom: 1, pitch: 0, yaw: 0, entrance: 0 });
+    const motion = useRef({ shadowAngle: Infinity, shadowProgress: -1, elapsed: 0, slowFrames: 0, angle: 0, zoom: 1, pitch: 0, yaw: 0, entrance: 0 });
 
     // Both record players share the buffers but have independent moving parts.
     const parts = useMemo(() => {
@@ -61,11 +82,11 @@ function Exhibit({ id, view, onReady }: Props) {
             disc.material = vinyl;
         }
         return {
-            model, vinyl,
+            model, vinyl, pose: rigModel(model, id),
             disc,
             label: model.getObjectByName('SM_Label'),
         };
-    }, [gltf]);
+    }, [gltf, id]);
 
     useEffect(() => () => {
         studio.dispose();
@@ -93,33 +114,39 @@ function Exhibit({ id, view, onReady }: Props) {
         const follow = (from: number, to: number) => reduced ? to : THREE.MathUtils.damp(from, to, 9, dt);
         state.angle = follow(state.angle, input.rotation);
         state.zoom = follow(state.zoom, input.zoom);
-        state.yaw = follow(state.yaw, reduced ? 0 : input.x * 0.48);
-        state.pitch = follow(state.pitch, reduced ? 0 : input.y * 0.32);
-        state.entrance = reduced ? 1 : THREE.MathUtils.damp(state.entrance, 1, 3.2, dt);
+        state.yaw = follow(state.yaw, reduced ? 0 : input.x * 0.82);
+        state.pitch = follow(state.pitch, reduced ? 0 : input.y * 0.44);
+        state.entrance = reduced ? 1 : Math.min(1, state.entrance + dt / 1.65);
 
         const intro = id === 'top';
         const trigger = ScrollTrigger.getById(intro ? 'view-top' : id);
         const t = reduced ? 0 : trigger?.animation?.progress() ?? 0;
-        const close = intro ? t : Math.sin(t * Math.PI);
-        const pitch = (cafe ? 0.54 : 0.68) + state.pitch + close * (cafe ? 0.79 : 0.49);
-        const azimuth = (intro ? 0.54 : -0.57) + state.yaw + t * (intro ? -0.94 : 1.7);
-        const fit = Math.max(1, 1.14 * size.height / size.width);
-        const dolly = id === 'music' ? 0.18 : 0.12;
-        const distance = (cafe ? 9.95 : 10.25) * fit * (1 - close * dolly + (1 - state.entrance) * 0.22) / state.zoom;
-        const focus = cafe ? 0.68 : 0.72;
+        const lift = parts.pose(t);
+        const path = cameraPath(id, t, lift);
+        const arrival = (1 - state.entrance) ** 3;
+        state.elapsed += reduced ? 0 : dt;
+        const sway = garment && !reduced ? Math.sin(state.elapsed * 1.34) : 0;
+        const pitch = THREE.MathUtils.clamp(path.pitch + state.pitch, -0.2, 1.52);
+        const azimuth = path.azimuth + state.yaw;
+        const fit = Math.max(1, (garment ? 1.2 : 1.14) * size.height / size.width);
+        const distance = path.distance * fit * (1 + arrival * 0.78) / state.zoom;
         const horizontal = distance * Math.cos(pitch);
-        camera.position.set(horizontal * Math.sin(azimuth), focus + distance * Math.sin(pitch), horizontal * Math.cos(azimuth));
-        camera.lookAt(0, focus, 0);
-        pivot.current.rotation.y = state.angle + (1 - state.entrance) * 0.65;
-        // The rotating vinyl is radially symmetric. Its silhouette stays fixed.
+        camera.position.set(horizontal * Math.sin(azimuth), path.focus + distance * Math.sin(pitch), horizontal * Math.cos(azimuth));
+        camera.lookAt(0, path.focus, 0);
+        pivot.current.rotation.y = state.angle + arrival * 3.8 + sway * 0.19;
+        pivot.current.rotation.z = garment ? sway * 0.055 - arrival * 0.38 : 0;
+        pivot.current.position.y = garment ? 0.34 + sway * 0.13 : 0;
+        // The spinning disc has a constant silhouette. Redraw shadows when the rig moves.
         gl.shadowMap.autoUpdate = false;
-        if (Math.abs(pivot.current.rotation.y - state.shadowAngle) > 0.001) {
+        if (Math.abs(pivot.current.rotation.y - state.shadowAngle) > 0.005 ||
+            Math.abs(t - state.shadowProgress) > 0.001) {
             state.shadowAngle = pivot.current.rotation.y;
+            state.shadowProgress = t;
             gl.shadowMap.needsUpdate = true;
         }
         if (!reduced && parts.disc && parts.label) {
-            parts.disc.rotateY(-dt * Math.PI / 5);
-            parts.label.rotateY(-dt * Math.PI / 5);
+            parts.disc.rotateY(-dt * Math.PI / 2.4);
+            parts.label.rotateY(-dt * Math.PI / 2.4);
         }
     });
 
@@ -127,17 +154,17 @@ function Exhibit({ id, view, onReady }: Props) {
         <>
             <primitive object={studio} attach="environment" />
             <directionalLight
-                position={[-3.5, 7, 3.5]} intensity={1.7} color="#fff4dc" castShadow
+                position={[-3, 8.5, 2.8]} intensity={1.7} color="#fff4dc" castShadow
                 shadow-mapSize={[768, 768]} shadow-camera-near={0.5} shadow-camera-far={18}
                 shadow-camera-left={-3.7} shadow-camera-right={3.7} shadow-camera-top={3.7}
                 shadow-camera-bottom={-3.7} shadow-bias={-0.00025} shadow-normalBias={0.006} shadow-radius={5}
             />
-            <group ref={pivot} scale={cafe ? 27 : 10}>
+            <group ref={pivot} scale={asset.scale}>
                 <primitive object={parts.model} dispose={null} />
             </group>
             <mesh rotation-x={-Math.PI / 2} receiveShadow>
                 <planeGeometry args={[20, 20]} />
-                <shadowMaterial transparent opacity={0.17} color="#392815" />
+                <shadowMaterial onBeforeCompile={fadeShadowEdges} transparent opacity={0.17} color="#392815" />
             </mesh>
         </>
     );

@@ -96,7 +96,7 @@ body {
    ------------------------------------------------------------ */
 .stage { position: relative; height: 100svh; overflow: hidden; }
 .stage-copy { position: absolute; left: max(4vw, calc(50vw - 572px)); inset-block: 0; display: flex; align-items: center; }
-.likes-cover { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.likes-cover { z-index: 2; pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
 .likes-hole { font-family: var(--display); font-size: min(23vw, 60svh); }
 
 .fact-line { position: absolute; inset: 0 0 auto; height: 1.5px; background: var(--color-beige); opacity: 0.45; transform-origin: left; }
@@ -140,7 +140,38 @@ body {
 .marquee { display: flex; }
 .marquee-row { display: flex; flex-shrink: 0; gap: 1.5rem; padding-right: 1.5rem; }
 .brand-strip { display: flex; width: max-content; }
-.brand { width: clamp(12rem, 23vw, 21rem); aspect-ratio: 1; padding: 2rem; }
+.brand { width: max(20vw, 10rem); height: clamp(4.5rem, 13svh, 8rem); padding: 1rem 1.8rem; }
+.brand-rail {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    overflow: hidden;
+    background: #102f28;
+    border-block: 1px solid #20262236;
+}
+#likes { --paper: #eac28a; }
+#likes .studio { height: 86%; width: 65%; }
+#likes .viewport { inset: 0 0 3.25rem; }
+#likes .viewer-tools { bottom: 0.6rem; }
+#likes .stage-copy { bottom: 13%; }
+#likes .kicker { letter-spacing: .12em; }
+@media (max-width: 900px) {
+    #likes .studio { width: 100%; height: 64%; bottom: max(14%, 5rem); }
+    #likes .stage-copy { top: 6%; bottom: auto; }
+    #likes .kicker { margin-top: .4rem; }
+    #likes .brand { padding: 1rem 1.5rem; width: 9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #likes { height: auto; min-height: 100svh; padding-top: 85svh; }
+    #likes .studio { height: 82svh; top: 0; }
+    #likes .stage-copy { height: 82svh; top: 0; }
+    #likes .brand-rail { position: relative; }
+    #likes .brand { width: min(8rem, 28vw); height: 5rem; padding: .5rem; }
+    @media (max-width: 900px) {
+        #likes .stage-copy { top: 3svh; height: auto; }
+        #likes .studio { top: 20svh; height: 64svh; }
+    }
+}
 .brand img { width: 100%; height: 100%; object-fit: contain; }
 
 .search { width: 100%; padding: 0.7rem 0; background: transparent; border-bottom: 2px solid var(--color-beige); caret-color: var(--color-beige); }

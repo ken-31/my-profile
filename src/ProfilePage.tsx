@@ -172,9 +172,12 @@ const ProfilePage: React.FC = () => {
 
     const goTo = (id: string) => {
         setIsMenuOpen(false);
-        // 見せ場のある章は、動き終わった位置まで進める
-        const top = ScrollTrigger.getById(id)?.end
-            ?? document.getElementById(id)!.getBoundingClientRect().top + window.scrollY;
+        // 章の見出しが現れたところから3Dの動きを見られるようにする。
+        const chapter = ScrollTrigger.getById(id);
+        const progress = id === 'likes' ? 0.32 : (id === 'music' || id === 'cafes') ? 0.18 : 1;
+        const top = chapter
+            ? chapter.start + (chapter.end - chapter.start) * progress
+            : document.getElementById(id)!.getBoundingClientRect().top + window.scrollY;
         window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     };
 
@@ -342,13 +345,16 @@ const ProfilePage: React.FC = () => {
                         </div>
 
                         {/* ---------- 好きなブランド：文字の穴を通り抜けて現れる ---------- */}
-                        <section id="likes" className="stage flex flex-col justify-center gap-12">
-                            <div className="wrap">
-                                <h2 className="display">LIKES</h2>
-                                <p className="section-label mt-4">好きなブランド</p>
+                        <section id="likes" className="stage studio-stage">
+                            <div className="stage-copy">
+                                <div>
+                                    <h2 className="display">Likes.</h2>
+                                    <p className="kicker mt-4">好きなブランド</p>
+                                </div>
                             </div>
 
-                            <div className="overflow-hidden">
+                            <Studio id="likes" />
+                            <div className="brand-rail">
                                 <ul className="brand-strip">
                                     {[...brands, ...brands].map((b, i) => (
                                         <li key={i} className="brand" aria-hidden={i >= brands.length}>

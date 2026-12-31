@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 const Model = lazy(() => import('./Model'));
 
-export type SceneId = 'top' | 'music' | 'cafes';
+export type SceneId = 'top' | 'music' | 'likes' | 'cafes';
 
 const unavailable = <p role="status">3Dモデルを表示できません。WebGL 2 の設定をご確認ください。</p>;
 
@@ -26,7 +26,12 @@ export default function Studio({ id }: { id: SceneId }) {
     const [ready, setReady] = useState(false);
     const view = useRef({ rotation: 0, zoom: 1, x: 0, y: 0 });
     const drag = useRef<number | null>(null);
-    const title = id === 'cafes' ? 'カフェラテ' : 'レコードプレーヤー';
+    const title = {
+        top: 'レコードプレーヤー',
+        music: 'レコードプレーヤー',
+        likes: 'スタジャン',
+        cafes: 'カフェラテ',
+    }[id];
 
     useEffect(() => {
         const element = host.current!;

@@ -40,7 +40,7 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
                 const section = $('#' + id);
                 gsap.timeline({
                     scrollTrigger: {
-                        id, trigger: section, start: 'top top', end: '+=145%', pin: true, scrub: 0.55,
+                        id, trigger: section, start: 'top top', end: '+=215%', pin: true, scrub: 0.55,
                     },
                 })
                     .to(section, { '--light': '22%', ease: 'none', duration: 1 }, 0)
@@ -101,14 +101,15 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
             };
             gsap.set('.likes-cover', { autoAlpha: 1 });
             gsap.timeline({
-                scrollTrigger: { id: 'likes', trigger: '#likes', start: 'top top', end: '+=140%', pin: true, scrub: 0.6, invalidateOnRefresh: true },
+                scrollTrigger: { id: 'likes', trigger: '#likes', start: 'top top', end: '+=265%', pin: true, scrub: 0.6, invalidateOnRefresh: true },
             })
-                .to('.likes-fill', { autoAlpha: 0, duration: 0.25 }, 0.05)
-                .to(zoom, { t: 1, duration: 0.8, ease: 'power1.in', onUpdate: drawHole }, 0.1)
-                .to('.likes-cover', { autoAlpha: 0, duration: 0.02 }, 0.9)
-                .to({}, { duration: 0.15 });
+                .to('.likes-fill', { autoAlpha: 0, duration: 0.16 }, 0.02)
+                .to(zoom, { t: 1, duration: 0.24, ease: 'power1.in', onUpdate: drawHole }, 0)
+                .to('.likes-cover', { autoAlpha: 0, duration: 0.02 }, 0.24)
+                .fromTo('#likes .stage-copy', { xPercent: -55 }, { xPercent: 0, duration: 0.15, ease: 'power3.out' }, 0.17)
+                .to('#likes', { '--light': '10%', duration: 0.75, ease: 'sine.inOut' }, 0.25);
             // ロゴを横に流す
-            driveByScroll($('#likes'), gsap.fromTo('.brand-strip', { xPercent: 0 }, { xPercent: -50, duration: 28, ease: 'none', repeat: -1, paused: true }));
+            driveByScroll($('#likes'), gsap.fromTo('.brand-strip', { xPercent: 0 }, { xPercent: -50, duration: 17, ease: 'none', repeat: -1, paused: true }));
 
             studio('cafes');
 
