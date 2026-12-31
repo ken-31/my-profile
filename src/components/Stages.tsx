@@ -29,15 +29,15 @@ export const MusicStage = () => (
     </section>
 );
 
-// 「LIKES」の形に穴が開いた青い板。穴を拡大して通り抜ける
+// 「LIKES」の形に穴が開いたミントの板。穴を拡大して通り抜ける
 export const LikesCover: React.FC = () => (
     <svg className="likes-cover" aria-hidden="true">
         <mask id="likes-mask">
             <rect width="100%" height="100%" fill="#fff" />
             <text className="likes-hole" x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fill="#000">LIKES</text>
         </mask>
-        <rect className="likes-fill" width="100%" height="100%" fill="var(--color-beige)" />
-        <rect width="100%" height="100%" fill="var(--color-blue)" mask="url(#likes-mask)" />
+        <rect className="likes-fill" width="100%" height="100%" fill="var(--color-mint)" />
+        <rect width="100%" height="100%" fill="var(--color-mint)" mask="url(#likes-mask)" />
     </svg>
 );
 

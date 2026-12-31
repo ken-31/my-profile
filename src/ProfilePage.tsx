@@ -213,7 +213,7 @@ const ProfilePage: React.FC = () => {
                             <motion.nav
                                 key="menu"
                                 aria-label="メニュー"
-                                className="fixed inset-0 z-40 bg-blue flex flex-col justify-center gap-2 md:gap-4 px-6 md:px-20"
+                                className="fixed inset-0 z-40 bg-mint flex flex-col justify-center gap-2 md:gap-4 px-6 md:px-20"
                                 initial={{ clipPath: 'circle(0% at calc(100% - 60px) 60px)' }}
                                 animate={{ clipPath: 'circle(150% at calc(100% - 60px) 60px)' }}
                                 exit={{ clipPath: 'circle(0% at calc(100% - 60px) 60px)', transition: { duration: 0.45, ease: [0.7, 0, 0.84, 0] } }}
@@ -257,7 +257,7 @@ const ProfilePage: React.FC = () => {
                             <button className="scroll-down" onClick={() => goTo('about')}>↓ Scroll</button>
                         </section>
                         <section className="wrap" id="about">
-                            <div className="facts">
+                            <div className="facts card">
                                 <p className="font-bold text-lg mb-6">IT系の専門学生してます！</p>
                                 <dl>
                                     {facts.map(f => (
@@ -450,14 +450,14 @@ const ProfilePage: React.FC = () => {
                             aria-label={current.t}
                             tabIndex={-1}
                             className="fixed inset-0 z-[70] flex items-end md:items-center justify-center md:p-8 outline-none"
-                            initial={{ backgroundColor: 'rgba(26, 32, 32, 0)' }}
-                            animate={{ backgroundColor: 'rgba(26, 32, 32, 0.92)' }}
-                            exit={{ backgroundColor: 'rgba(26, 32, 32, 0)' }}
+                            initial={{ backgroundColor: 'rgba(254, 241, 207, 0)' }}
+                            animate={{ backgroundColor: 'rgba(254, 241, 207, 0.92)' }}
+                            exit={{ backgroundColor: 'rgba(254, 241, 207, 0)' }}
                             transition={{ duration: 0.3 }}
                             onClick={() => setPlaylist(null)}
                         >
                             <motion.div
-                                className="card card-solid w-full max-w-4xl h-[88svh] md:h-[78svh] flex flex-col overflow-hidden max-md:rounded-b-none"
+                                className="card card w-full max-w-4xl h-[88svh] md:h-[78svh] flex flex-col overflow-hidden max-md:rounded-b-none"
                                 initial={{ y: '100vh' }}
                                 animate={{ y: 0 }}
                                 exit={{ y: '100vh', transition: { duration: 0.35, ease: [0.7, 0, 0.84, 0] } }}

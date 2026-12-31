@@ -31,9 +31,9 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
                 .from('.facts', { clipPath: 'inset(0% 0% 100% 0% round 1.75rem)', duration: 1, clearProps: 'clipPath' }, 0.6)
                 .from($$('.fact-line'), { scaleX: 0, duration: 0.8, stagger: 0.06 }, 0.85);
 
-            // カメラと背景を同じスクロール進行度で動かす。
-            gsap.to('#top', {
-                '--light': '90%', ease: 'none',
+            // 3Dのカメラ（Model.tsx）が、この進行度を読んで動く
+            gsap.to({}, {
+                duration: 1, ease: 'none',
                 scrollTrigger: { id: 'view-top', trigger: '#top', start: 'top top', end: 'bottom top', scrub: true },
             });
             const studio = (id: string) => {
@@ -43,7 +43,6 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
                         id, trigger: section, start: 'top top', end: '+=145%', pin: true, scrub: 0.55,
                     },
                 })
-                    .to(section, { '--light': '22%', ease: 'none', duration: 1 }, 0)
                     .fromTo(section.querySelector('.stage-copy h2'), { yPercent: 7 }, { yPercent: -7, ease: 'none', duration: 1 }, 0)
                     .from($$('#' + id + ' .char'), { yPercent: 120, stagger: 0.009, duration: 0.22, ease: 'power3.out' }, 0);
             };
