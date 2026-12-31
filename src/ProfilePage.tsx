@@ -3,7 +3,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CafeStage, Chars, LikesCover, Marquee, MusicStage } from './components/Stages';
-import TiltCard from './components/TiltCard';
+import Studio from './components/Studio';
 import { useClassicMotion } from './useClassicMotion';
 
 const musicData = [
@@ -183,18 +183,26 @@ const ProfilePage: React.FC = () => {
     return (
         <MotionConfig reducedMotion="user">
             <div ref={pageRef} className="classic-page">
-                <div className="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
                 <div className="curtain" aria-hidden="true"></div>
                 <div id="scroll-progress" aria-hidden="true"></div>
 
                 <div inert={isDialogOpen}>
                     <header>
-                        <span className="absolute top-6 left-4 md:top-10 md:left-8 z-10 rounded-full bg-blue px-5 py-3 text-sm font-bold leading-none">System Online</span>
+                        <div className="masthead">
+                            <button className="wordmark" onClick={() => goTo('top')}><i aria-hidden="true" />mochi.</button>
+                            <nav aria-label="セクション">
+                                {menuItems.map((item, index) => (
+                                    <button key={item.id} onClick={() => goTo(item.id)}>
+                                        {['Profile', 'Music', 'Likes', 'Cafés'][index]}
+                                    </button>
+                                ))}
+                            </nav>
+                        </div>
                         <button
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
                             aria-label={isMenuOpen ? 'メニューを閉じる' : 'メニューを開く'}
                             aria-expanded={isMenuOpen}
-                            className={`menu-button fixed z-50 top-4 right-4 md:top-8 md:right-8 ${isMenuOpen ? 'is-open' : ''}`}
+                            className={`menu-button fixed z-50 ${isMenuOpen ? 'is-open' : ''}`}
                         >
                             <span></span><span></span>
                         </button>
@@ -231,46 +239,39 @@ const ProfilePage: React.FC = () => {
 
                     <main className="relative isolate">
                         {/* ---------- プロフィール ---------- */}
-                        <section id="top" className="wrap min-h-svh grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-20 items-center pt-32 pb-20 relative">
-                            <div className="hero-disc" aria-hidden="true">
-                                <div className="vinyl">
-                                    <div className="grooves">
-                                        <span className="record-sheen" />
-                                        <span className="vinyl-label" />
-                                    </div>
-                                    <i /><i /><i />
-                                </div>
-                            </div>
-                            <div className="hero-copy relative">
+                        <section id="top" className="intro">
+                            <div className="hero-copy">
+                                <p className="hero-in kicker">Mochizuki</p>
                                 <h1 className="hero-name" aria-label="望月"><Chars text="望月" /></h1>
-                                <p className="hero-in on-pink mt-4">Name / MCName</p>
-                                <p className="hero-in on-pink mt-10 max-w-[32em] leading-[1.95]">
+                                <p className="hero-in signature">散歩大好きまん</p>
+                                <p className="hero-in bio">
                                     趣味は散歩、御朱印集め、喫茶店/カフェ巡り、ギターを弾くことです。好きな食べ物はアイスクリームで、とにかく甘いものが好きです!! 現在はITの学校に通っています。将来はAIエンジニアになりたいと思っており、そのために国家資格の勉強をしています。よろしくお願いします！
                                 </p>
-                                <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="hero-in button mt-10">
+                                <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="hero-in button">
                                     <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" /></svg>
                                     @galoisvertex44
                                 </a>
                             </div>
 
-                            <div className="relative flex gap-6 md:gap-10 items-start">
-                                <TiltCard max={9} className="facts card flex-1 p-7 md:p-10">
-                                    <p className="font-bold text-lg mb-6">IT系の専門学生してます！</p>
-                                    <dl>
-                                        {facts.map(f => (
-                                            <div key={f.label} className="relative py-4 grid grid-cols-[6.5rem_1fr] gap-3">
-                                                <span className="fact-line" aria-hidden="true"></span>
-                                                <dt>{f.label}</dt>
-                                                <dd className="font-bold">{f.value}</dd>
-                                            </div>
-                                        ))}
-                                    </dl>
-                                    <p className="font-bold mt-6 mb-4">土日の過ごし方！</p>
-                                    <ul className="flex flex-wrap gap-2">
-                                        {['# 喫茶店巡り', '# 古着屋巡り', '# 都内探索/遠出'].map(t => <li key={t} className="tag">{t}</li>)}
-                                    </ul>
-                                </TiltCard>
-                                <div className="hero-vertical hidden sm:block"><p className="hero-in display-jp [writing-mode:vertical-rl] text-4xl md:text-5xl">散歩大好きまん</p></div>
+                            <Studio id="top" />
+                            <button className="scroll-down" onClick={() => goTo('about')}>↓ Scroll</button>
+                        </section>
+                        <section className="wrap" id="about">
+                            <div className="facts">
+                                <p className="font-bold text-lg mb-6">IT系の専門学生してます！</p>
+                                <dl>
+                                    {facts.map(f => (
+                                        <div key={f.label} className="relative py-4 grid grid-cols-[6.5rem_1fr] gap-3">
+                                            <span className="fact-line" aria-hidden="true"></span>
+                                            <dt>{f.label}</dt>
+                                            <dd className="font-bold">{f.value}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                                <p className="font-bold mt-6 mb-4">土日の過ごし方！</p>
+                                <ul className="flex flex-wrap gap-2">
+                                    {['# 喫茶店巡り', '# 古着屋巡り', '# 都内探索/遠出'].map(t => <li key={t} className="tag">{t}</li>)}
+                                </ul>
                             </div>
                         </section>
 
@@ -278,8 +279,7 @@ const ProfilePage: React.FC = () => {
                         <MusicStage />
                         <div id="music-body">
                         <div className="wrap section relative">
-                            <div className="decor decor-ring" data-parallax="0.35" aria-hidden="true"></div>
-                            <div className="decor decor-disc" data-parallax="-0.25" aria-hidden="true"></div>
+
                             <div className="section-head"><h3>Top {musicData.length} Albums</h3></div>
                             {/* メイソンリー：広い画面は3列（列ごとに速度が違う）、狭い画面は2段組み */}
                             <div className="masonry">
@@ -320,7 +320,7 @@ const ProfilePage: React.FC = () => {
                         </section>
 
                         <div className="wrap section relative">
-                            <div className="decor decor-disc decor-left" data-parallax="0.3" aria-hidden="true"></div>
+
                             <div className="tile card p-7 md:p-12 relative">
                                 <h3 className="font-bold text-2xl mb-4">My Playlist</h3>
                                 {playlistData.map((pl, i) => (
@@ -345,13 +345,13 @@ const ProfilePage: React.FC = () => {
                         <section id="likes" className="stage flex flex-col justify-center gap-12">
                             <div className="wrap">
                                 <h2 className="display">LIKES</h2>
-                                <p className="on-pink mt-4">好きなブランド</p>
+                                <p className="section-label mt-4">好きなブランド</p>
                             </div>
-                            {/* 5ブランドを2周ぶん並べた、回転する円筒 */}
-                            <div className="ring-view">
-                                <ul className="brand-ring">
+
+                            <div className="overflow-hidden">
+                                <ul className="brand-strip">
                                     {[...brands, ...brands].map((b, i) => (
-                                        <li key={i} className="brand" style={{ '--i': i } as React.CSSProperties} aria-hidden={i >= brands.length}>
+                                        <li key={i} className="brand" aria-hidden={i >= brands.length}>
                                             <img src={`/images/brands/${b.file}.png`} alt={b.name} />
                                         </li>
                                     ))}
@@ -364,14 +364,14 @@ const ProfilePage: React.FC = () => {
                         <CafeStage />
                         <div id="cafe-body">
                         <div className="wrap section relative !pb-10">
-                            <div className="decor decor-ring decor-left" data-parallax="0.4" aria-hidden="true"></div>
+
                             <dl className="flex flex-wrap gap-x-14 gap-y-6 mb-20">
                                 {[
                                     { label: 'Visit Count', val: cafeData.length, unit: 'places' },
                                     { label: 'Areas', val: uniqueAreasCount, unit: 'cities' },
                                     { label: 'Saved', val: cafeData.length, unit: 'favorites' },
                                 ].map(s => (
-                                    <div key={s.label} className="on-pink flex items-baseline gap-3">
+                                    <div key={s.label} className="section-label flex items-baseline gap-3">
                                         <dt>{s.label}</dt>
                                         <dd>{s.val} {s.unit}</dd>
                                     </div>
@@ -414,7 +414,6 @@ const ProfilePage: React.FC = () => {
                         </section>
 
                         <div className="wrap section relative">
-                            <div className="decor decor-disc" data-parallax="-0.3" aria-hidden="true"></div>
 
                             {/* ブロークングリッド：大きさと位置をずらして重ね、1枚ずつ違う速さで動かす */}
                             <div className="section-head"><h3>Latest Articles</h3></div>
@@ -437,7 +436,7 @@ const ProfilePage: React.FC = () => {
                         </div>
                     </main>
 
-                    <footer className="wrap pb-16 on-pink relative">Mochi Profile / Holographic Interface</footer>
+                    <footer className="wrap pb-16 section-label relative">Mochi Profile</footer>
                 </div>
 
                 {/* ---------- プレイリスト詳細 ---------- */}
@@ -451,9 +450,9 @@ const ProfilePage: React.FC = () => {
                             aria-label={current.t}
                             tabIndex={-1}
                             className="fixed inset-0 z-[70] flex items-end md:items-center justify-center md:p-8 outline-none"
-                            initial={{ backgroundColor: 'rgba(252, 59, 127, 0)' }}
-                            animate={{ backgroundColor: 'rgba(252, 59, 127, 0.92)' }}
-                            exit={{ backgroundColor: 'rgba(252, 59, 127, 0)' }}
+                            initial={{ backgroundColor: 'rgba(26, 32, 32, 0)' }}
+                            animate={{ backgroundColor: 'rgba(26, 32, 32, 0.92)' }}
+                            exit={{ backgroundColor: 'rgba(26, 32, 32, 0)' }}
                             transition={{ duration: 0.3 }}
                             onClick={() => setPlaylist(null)}
                         >
