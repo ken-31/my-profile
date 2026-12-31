@@ -200,18 +200,21 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
             swap.to({}, { duration: 0.3 });
 
             // 湯気の揺れはカップが見える間だけ再生する。
-            gsap.to('.cup-steam', {
-                x: 3, y: -9, strokeOpacity: 0.45, duration: 1.6,
+            const steam = gsap.to('.cup-steam', {
+                paused: true, x: 3, y: -9, strokeOpacity: 0.45, duration: 1.6,
                 ease: 'sine.inOut', stagger: { each: 0.42, repeat: -1, yoyo: true },
-                scrollTrigger: {
-                    trigger: '.cup', pinnedContainer: '#cafes', start: 'top bottom', end: 'bottom top',
-                    toggleActions: 'play pause resume pause',
-                },
             });
+            const cupObserver = new IntersectionObserver(([entry]) => {
+                steam.paused(!entry.isIntersecting);
+            });
+            cupObserver.observe($('.cup'));
 
             reveal('#cafe-body .tile');
             drift('#cafe-body');
-            return () => split.classList.remove('is-live');
+            return () => {
+                cupObserver.disconnect();
+                split.classList.remove('is-live');
+            };
         }, el);
 
         // Webフォントで行の高さが変わったら位置を測り直す
