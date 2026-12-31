@@ -95,7 +95,7 @@ body {
    見せ場（音楽・カフェ）
    ------------------------------------------------------------ */
 .stage { position: relative; height: 100svh; overflow: hidden; }
-.stage-copy { position: absolute; left: max(4vw, calc(50vw - 572px)); top: 50%; translate: 0 -50%; width: min(56vw, 46rem); }
+.stage-copy { position: absolute; left: max(4vw, calc(50vw - 572px)); inset-block: 0; display: flex; align-items: center; }
 .likes-cover { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
 .likes-hole { font-family: var(--display); font-size: min(23vw, 60svh); }
 
@@ -334,9 +334,9 @@ body {
     .bio { max-width: none; margin-top: 2rem; }
     #about { padding-block: 3rem; }
     .facts dl { grid-template-columns: 1fr; }
-    .studio-stage .stage-copy { top: 9%; width: 88%; left: 6%; translate: none; }
+    .studio-stage .stage-copy { inset-block: 13% auto; width: 88%; left: 6%; }
     .studio-stage .display { font-size: min(11.8vw, 8.5svh); }
     .studio-stage .char-word { display: inline-block; margin-right: .2em; }
-    .studio-stage .studio { width: 100%; height: 68%; top: auto; bottom: 3%; }
+    .studio-stage .studio { width: 100%; height: 71%; top: auto; bottom: 5%; }
     .studio-stage .viewport { inset: 0 0 3.5rem; }
 }

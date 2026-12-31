@@ -44,7 +44,7 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
                     },
                 })
                     .to(section, { '--light': '22%', ease: 'none', duration: 1 }, 0)
-                    .fromTo(section.querySelector('.stage-copy'), { yPercent: 12 }, { yPercent: -12, ease: 'none', duration: 1 }, 0)
+                    .fromTo(section.querySelector('.stage-copy h2'), { yPercent: 7 }, { yPercent: -7, ease: 'none', duration: 1 }, 0)
                     .from($$('#' + id + ' .char'), { yPercent: 120, stagger: 0.009, duration: 0.22, ease: 'power3.out' }, 0);
             };
             const drift = (scope: string) => $$(`${scope} [data-parallax]`).forEach(d => {

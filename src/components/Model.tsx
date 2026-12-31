@@ -104,8 +104,9 @@ function Exhibit({ id, view, onReady }: Props) {
         const pitch = (cafe ? 0.54 : 0.68) + state.pitch + close * (cafe ? 0.79 : 0.49);
         const azimuth = (intro ? 0.54 : -0.57) + state.yaw + t * (intro ? -0.94 : 1.7);
         const fit = Math.max(1, 1.14 * size.height / size.width);
-        const distance = (cafe ? 9.3 : 10.25) * fit * (1 - close * (intro ? 0.12 : 0.18) + (1 - state.entrance) * 0.22) / state.zoom;
-        const focus = cafe ? 0.83 : 0.72;
+        const dolly = id === 'music' ? 0.18 : 0.12;
+        const distance = (cafe ? 9.95 : 10.25) * fit * (1 - close * dolly + (1 - state.entrance) * 0.22) / state.zoom;
+        const focus = cafe ? 0.68 : 0.72;
         const horizontal = distance * Math.cos(pitch);
         camera.position.set(horizontal * Math.sin(azimuth), focus + distance * Math.sin(pitch), horizontal * Math.cos(azimuth));
         camera.lookAt(0, focus, 0);
