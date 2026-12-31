@@ -22,7 +22,12 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
             // ---- 冒頭：青い幕が上がり、名前がせり上がる
             gsap.timeline({ defaults: { ease: 'expo.out' } })
                 .fromTo('.curtain', { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.9, ease: 'expo.inOut' })
-                .from($$('#top .char'), { yPercent: 110, duration: 1, stagger: 0.07 }, 0.45)
+                .from($('#top .char'), {
+                    yPercent: 115, rotationX: -75, transformPerspective: 750,
+                    transformOrigin: '50% 100%', duration: 1.15, stagger: 0.1,
+                }, 0.4)
+                .from('.vinyl', { scale: 0.28, rotation: -140, duration: 1.3 }, 0.38)
+                .from('.facts dt, .facts dd', { y: 14, autoAlpha: 0, stagger: 0.045, duration: 0.55 }, 0.76)
                 .from($$('.hero-in'), { y: 36, autoAlpha: 0, duration: 0.8, stagger: 0.07 }, 0.65)
                 .from('.facts', { clipPath: 'inset(0% 0% 100% 0% round 1.75rem)', duration: 1, clearProps: 'clipPath' }, 0.6)
                 .from($$('.fact-line'), { scaleX: 0, duration: 0.8, stagger: 0.06 }, 0.85);
@@ -35,8 +40,41 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
 
             // ---- パララックス：手前ほど速く、奥ほど遅く
             const leave = { trigger: '#top', start: 0, end: 'bottom top', scrub: true };
-            gsap.to('.hero-disc', { y: () => innerHeight * 0.45, ease: 'none', scrollTrigger: { ...leave } });
-            gsap.to('.hero-copy', { y: () => innerHeight * 0.14, ease: 'none', scrollTrigger: { ...leave } });
+            const disc = $('.hero-disc');
+            const music = $('#music');
+            const record = $('.record');
+            const top = $('#top');
+
+            // カードから飛び出した盤を、次のステージの開始位置と直径に合わせる。
+            gsap.set(record, { visibility: 'hidden' });
+            const flight = gsap.timeline({
+                defaults: { ease: 'sine.inOut' },
+                scrollTrigger: {
+                    trigger: music, start: 'top bottom', end: 'top top',
+                    scrub: true, invalidateOnRefresh: true,
+                },
+            });
+            flight
+                .to(disc, {
+                    x: () => top.clientWidth / 2 - disc.offsetLeft - disc.offsetWidth / 2,
+                    y: () => top.offsetHeight - disc.offsetTop - disc.offsetHeight / 2 + music.offsetHeight / 2,
+                    duration: 1, ease: 'power1.inOut',
+                }, 0)
+                .to(disc, { rotationX: 54, rotationY: -23, duration: 0.43 }, 0)
+                .to(disc, { rotationX: 0, rotationY: 0, duration: 0.42 }, 0.43)
+                .to('.vinyl-label', { rotation: 420, duration: 1, ease: 'none' }, 0)
+                .to('.grooves .record-sheen', { rotation: -130, duration: 1 }, 0)
+                .to('.vinyl i', {
+                    opacity: 0.75, scale: i => 1.04 + i * 0.08,
+                    z: i => 22 + i * 24, stagger: 0.045, duration: 0.32,
+                }, 0.1)
+                .to('.vinyl i', { opacity: 0, scale: 1.5, z: 0, duration: 0.29, stagger: 0.04 }, 0.49)
+                .to('.grooves', { opacity: 0, duration: 0.21 }, 0.72)
+                .to(disc, { scale: () => record.offsetWidth * 0.12 / disc.offsetWidth, duration: 0.45 }, 0.55)
+                .set(disc, { visibility: 'hidden' }, 1)
+                .set(record, { visibility: 'visible' }, 1);
+
+            gsap.to('.hero-copy', { y: () => innerWidth >= 1024 ? innerHeight * 0.14 : 0, ease: 'none', scrollTrigger: { ...leave, invalidateOnRefresh: true } });
             gsap.to('.hero-vertical', { y: () => innerHeight * -0.22, ease: 'none', scrollTrigger: { ...leave } });
             const drift = (scope: string) => $$(`${scope} [data-parallax]`).forEach(d => {
                 const amount = Number(d.dataset.parallax);
@@ -44,8 +82,6 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
             });
 
             // ---- 音楽：青い点 → 全画面 → レコード → 分解図
-            const music = $('#music');
-            const record = $('.record');
             const toCenter = (o: HTMLElement) => ({
                 x: () => innerWidth / 2 - (o.offsetLeft + o.offsetWidth / 2),
                 y: () => music.offsetHeight / 2 - (o.offsetTop + o.offsetHeight / 2),
@@ -162,6 +198,16 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
                 });
             });
             swap.to({}, { duration: 0.3 });
+
+            // 湯気の揺れはカップが見える間だけ再生する。
+            gsap.to('.cup-steam', {
+                x: 3, y: -9, strokeOpacity: 0.45, duration: 1.6,
+                ease: 'sine.inOut', stagger: { each: 0.42, repeat: -1, yoyo: true },
+                scrollTrigger: {
+                    trigger: '.cup', pinnedContainer: '#cafes', start: 'top bottom', end: 'bottom top',
+                    toggleActions: 'play pause resume pause',
+                },
+            });
 
             reveal('#cafe-body .tile');
             drift('#cafe-body');

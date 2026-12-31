@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CafeStage, Chars, LikesCover, Marquee, MusicStage } from './components/Stages';
+import TiltCard from './components/TiltCard';
 import { useClassicMotion } from './useClassicMotion';
 
 const musicData = [
@@ -174,7 +175,7 @@ const ProfilePage: React.FC = () => {
         // 見せ場のある章は、動き終わった位置まで進める
         const top = ScrollTrigger.getById(id)?.end
             ?? document.getElementById(id)!.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top, behavior: 'smooth' });
+        window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     };
 
     const current = playlist === null ? null : playlistData[playlist];
@@ -231,7 +232,15 @@ const ProfilePage: React.FC = () => {
                     <main className="relative isolate">
                         {/* ---------- プロフィール ---------- */}
                         <section id="top" className="wrap min-h-svh grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-20 items-center pt-32 pb-20 relative">
-                            <div className="hero-disc" aria-hidden="true"></div>
+                            <div className="hero-disc" aria-hidden="true">
+                                <div className="vinyl">
+                                    <div className="grooves">
+                                        <span className="record-sheen" />
+                                        <span className="vinyl-label" />
+                                    </div>
+                                    <i /><i /><i />
+                                </div>
+                            </div>
                             <div className="hero-copy relative">
                                 <h1 className="hero-name" aria-label="望月"><Chars text="望月" /></h1>
                                 <p className="hero-in on-pink mt-4">Name / MCName</p>
@@ -245,7 +254,7 @@ const ProfilePage: React.FC = () => {
                             </div>
 
                             <div className="relative flex gap-6 md:gap-10 items-start">
-                                <div className="facts card flex-1 p-7 md:p-10">
+                                <TiltCard max={9} className="facts card flex-1 p-7 md:p-10">
                                     <p className="font-bold text-lg mb-6">IT系の専門学生してます！</p>
                                     <dl>
                                         {facts.map(f => (
@@ -260,7 +269,7 @@ const ProfilePage: React.FC = () => {
                                     <ul className="flex flex-wrap gap-2">
                                         {['# 喫茶店巡り', '# 古着屋巡り', '# 都内探索/遠出'].map(t => <li key={t} className="tag">{t}</li>)}
                                     </ul>
-                                </div>
+                                </TiltCard>
                                 <div className="hero-vertical hidden sm:block"><p className="hero-in display-jp [writing-mode:vertical-rl] text-4xl md:text-5xl">散歩大好きまん</p></div>
                             </div>
                         </section>
