@@ -15,6 +15,9 @@ type Props = {
     onReady: (ready: boolean) => void;
 };
 
+// Blender 側の材質名 → サイトの配色
+const tints: Record<string, string> = { Vermilion: '#1f7a63', 'Petrol glaze': '#6cc7a6' };
+
 // Brushed grooves scatter studio highlights radially around the spindle.
 function grooveDirections() {
     const size = 128;
@@ -55,6 +58,7 @@ function Exhibit({ id, view, onReady }: Props) {
     }[id];
     const gltf = useLoader(GLTFLoader, '/models/' + asset.name + '.glb');
     const environment = useLoader(HDRLoader, '/models/atelier.hdr');
+    const labelArt = useLoader(THREE.TextureLoader, '/models/label.png');
     const studio = useMemo(() => {
         const map = environment.clone();
         map.mapping = THREE.EquirectangularReflectionMapping;
@@ -70,7 +74,19 @@ function Exhibit({ id, view, onReady }: Props) {
         model.traverse(child => {
             if (!(child instanceof THREE.Mesh)) return;
             child.castShadow = child.receiveShadow = true;
+            // 差し色だけサイトの配色に合わせる（木・金属・陶器はそのまま）
+            const materials: THREE.MeshStandardMaterial[] = [child.material].flat();
+            materials.forEach(m => { if (tints[m.name]) m.color.set(tints[m.name]); });
         });
+        const label = model.getObjectByName('SM_Label');
+        if (label instanceof THREE.Mesh) {
+            const map = labelArt.clone();
+            map.flipY = false;
+            map.colorSpace = THREE.SRGBColorSpace;
+            map.anisotropy = 8;
+            label.material = label.material.clone();
+            label.material.map = map;
+        }
         const disc = model.getObjectByName('SM_Record');
         let vinyl: THREE.MeshPhysicalMaterial | undefined;
         if (disc instanceof THREE.Mesh) {
@@ -84,14 +100,18 @@ function Exhibit({ id, view, onReady }: Props) {
         return {
             model, vinyl, pose: rigModel(model, id),
             disc,
-            label: model.getObjectByName('SM_Label'),
+            label,
         };
-    }, [gltf, id]);
+    }, [gltf, id, labelArt]);
 
     useEffect(() => () => {
         studio.dispose();
         parts.vinyl?.anisotropyMap?.dispose();
         parts.vinyl?.dispose();
+        if (parts.label instanceof THREE.Mesh) {
+            parts.label.material.map.dispose();
+            parts.label.material.dispose();
+        }
     }, [studio, parts]);
 
     useEffect(() => {
@@ -164,7 +184,7 @@ function Exhibit({ id, view, onReady }: Props) {
             </group>
             <mesh rotation-x={-Math.PI / 2} receiveShadow>
                 <planeGeometry args={[20, 20]} />
-                <shadowMaterial onBeforeCompile={fadeShadowEdges} transparent opacity={0.17} color="#392815" />
+                <shadowMaterial onBeforeCompile={fadeShadowEdges} transparent opacity={0.2} color="#392815" />
             </mesh>
         </>
     );

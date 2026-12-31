@@ -31,9 +31,9 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
                 .from('.facts', { clipPath: 'inset(0% 0% 100% 0% round 1.75rem)', duration: 1, clearProps: 'clipPath' }, 0.6)
                 .from($$('.fact-line'), { scaleX: 0, duration: 0.8, stagger: 0.06 }, 0.85);
 
-            // カメラと背景を同じスクロール進行度で動かす。
-            gsap.to('#top', {
-                '--light': '90%', ease: 'none',
+            // 3Dのカメラ（Model.tsx）が、この進行度を読んで動く
+            gsap.to({}, {
+                duration: 1, ease: 'none',
                 scrollTrigger: { id: 'view-top', trigger: '#top', start: 'top top', end: 'bottom top', scrub: true },
             });
             const studio = (id: string) => {
@@ -43,7 +43,6 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
                         id, trigger: section, start: 'top top', end: '+=215%', pin: true, scrub: 0.55,
                     },
                 })
-                    .to(section, { '--light': '22%', ease: 'none', duration: 1 }, 0)
                     .fromTo(section.querySelector('.stage-copy h2'), { yPercent: 7 }, { yPercent: -7, ease: 'none', duration: 1 }, 0)
                     .from($$('#' + id + ' .char'), { yPercent: 120, stagger: 0.009, duration: 0.22, ease: 'power3.out' }, 0);
             };
@@ -107,7 +106,8 @@ export function useClassicMotion(root: RefObject<HTMLDivElement | null>) {
                 .to(zoom, { t: 1, duration: 0.24, ease: 'power1.in', onUpdate: drawHole }, 0)
                 .to('.likes-cover', { autoAlpha: 0, duration: 0.02 }, 0.24)
                 .fromTo('#likes .stage-copy', { xPercent: -55 }, { xPercent: 0, duration: 0.15, ease: 'power3.out' }, 0.17)
-                .to('#likes', { '--light': '10%', duration: 0.75, ease: 'sine.inOut' }, 0.25);
+                .from('.brand-rail', { yPercent: 105, duration: 0.16, ease: 'power3.out' }, 0.18)
+                .to({}, { duration: 0.66 }, 0.34);
             // ロゴを横に流す
             driveByScroll($('#likes'), gsap.fromTo('.brand-strip', { xPercent: 0 }, { xPercent: -50, duration: 17, ease: 'none', repeat: -1, paused: true }));
 
